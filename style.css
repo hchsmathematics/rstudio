@@ -18,7 +18,8 @@ button:disabled{opacity:.4;cursor:default}
 .drop kbd{font:11px var(--mono);color:var(--grey)}
 .drop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .sm{position:relative}.sm>.drop{left:100%;top:-5px}
-#status{margin-left:auto;font-size:12px;color:var(--grey);white-space:nowrap}
+#sheetBtn{margin-left:auto;border-color:var(--blue);color:var(--blue);font-weight:600;white-space:nowrap}
+#status{font-size:12px;color:var(--grey);white-space:nowrap}
 #status.busy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-right:6px}
 #layout{flex:1;min-height:0;display:grid;grid-template-columns:var(--colw,56%) 6px minmax(0,1fr);padding:6px}
 .col{display:grid;grid-template-rows:var(--rowh,52%) 6px minmax(0,1fr);min-height:0;min-width:0}
@@ -62,12 +63,13 @@ td.v{font-family:var(--mono);font-size:12px;max-width:340px;overflow:hidden;text
 .crumbs button{padding:0 4px;color:var(--blue)}
 #plotArea{display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
 #plotArea canvas{max-width:100%;max-height:100%;min-height:0;min-width:0}
-#helpArea{padding:4px 12px 16px}
-#helpArea h3{color:var(--blue);margin:14px 0 4px;font-size:13px}
-#helpArea code{display:block;font:12px var(--mono);background:var(--tint);padding:3px 8px;border-radius:4px;cursor:pointer;white-space:pre-wrap}
-#helpArea p{margin:2px 0 8px;color:#444}
-#helpArea pre{font:12px var(--mono);white-space:pre-wrap}
+.help{padding:4px 12px 16px}
+.help h3{color:var(--blue);margin:14px 0 4px;font-size:13px}
+.help code{display:block;font:12px var(--mono);background:var(--tint);padding:3px 8px;border-radius:4px;cursor:pointer;white-space:pre-wrap}
+.help p{margin:2px 0 8px;color:#444}
+.help pre{font:12px var(--mono);white-space:pre-wrap}
 dialog{border:1px solid var(--line);border-radius:8px;max-width:min(900px,95vw);max-height:92vh}
+.sheet{width:min(720px,85vw);max-height:75vh;overflow:auto}
 dialog canvas{max-width:100%;max-height:75vh}
 dialog form{text-align:right;margin-top:8px}
 @media (max-width:760px){

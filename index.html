@@ -12,6 +12,7 @@
   <img src="hchs-badge.png" alt="HCHS badge">
   <div class="brand"><b>HCHS RStudio</b><span>Mathematics Department</span></div>
   <nav id="menus"></nav>
+  <button id="sheetBtn" data-cmd="codeSheet">RStudio Code Sheet</button>
   <div id="status" class="busy">Starting R…</div>
 </header>
 <main id="layout">
@@ -19,7 +20,7 @@
     <section class="pane" id="sourcePane" hidden>
       <div class="tabs" id="srcTabs"></div>
       <div class="bar" id="srcBar">
-        <button data-cmd="run" title="Ctrl+Enter">▶ Run</button>
+        <button data-cmd="run" title="Ctrl+Enter or Alt+Enter">▶ Run</button>
         <button data-cmd="source" title="Ctrl+Shift+S">⤓ Source</button>
       </div>
       <div class="body" id="editor">
@@ -70,7 +71,7 @@
       </div>
       <div class="sub" data-panel="help" hidden>
         <div class="bar"><button data-cmd="help">⌂ Course commands</button></div>
-        <div class="body" id="helpArea" tabindex="-1"></div>
+        <div class="body help" id="helpArea" tabindex="-1"></div>
       </div>
     </section>
   </div>

@@ -489,16 +489,23 @@ function exportPlot() {
 }
 
 /* ---------------- help ---------------- */
-function showHelp() {
-  const box = $('#helpArea');
+// the course commands, used by both the Help tab and the Code Sheet popup
+function courseCommands(box, picked) {
   box.replaceChildren(el('p', { textContent: 'Higher Applications of Mathematics – R commands. Click one to put it in the console.' }));
   for (const [title, items] of HELP) {
     box.append(el('h3', { textContent: title }));
     for (const [cmd, what] of items) {
-      box.append(el('code', { textContent: cmd, onclick: () => { input.value = cmd; input.focus(); } }), el('p', { textContent: what }));
+      box.append(el('code', { textContent: cmd, onclick: () => { picked?.(); input.value = cmd; input.focus(); } }), el('p', { textContent: what }));
     }
   }
+  return box;
 }
+const showHelp = () => courseCommands($('#helpArea'));
+function codeSheet() {
+  openDialog(courseCommands(el('div', { className: 'help sheet' }), () => $('#dialog').close()));
+  $('.sheet').scrollTop = 0;
+}
+
 /* ---------------- menus, tabs, splitters ---------------- */
 function openDialog(node) {
   $('#dialogBody').replaceChildren(node);
@@ -539,6 +546,7 @@ function newProject() {
 
 const commands = {
   newProject,
+  codeSheet,
   new: () => { openDoc(); code.focus(); },
   open: () => $('#openInput').click(),
   save: () => save(false),
@@ -568,7 +576,7 @@ const commands = {
 const MENUS = {
   File: [['New R Script', 'new'], ['New Project…', 'newProject'], ['Open File…', 'open'], null, ['Save', 'save', 'Ctrl+S'], ['Save As…', 'saveAs']],
   Edit: [['Clear Console', 'clearConsole', 'Ctrl+L']],
-  Code: [['Run Selected Line(s)', 'run', 'Ctrl+Enter'], ['Source', 'source', 'Ctrl+Shift+S']],
+  Code: [['Run Selected Line(s)', 'run', 'Ctrl/Alt+Enter'], ['Source', 'source', 'Ctrl+Shift+S']],
   View: [['Move Focus to Source', 'focusSource'], ['Move Focus to Help', 'focusHelp']],
   Plots: [['Previous Plot', 'prevPlot'], ['Next Plot', 'nextPlot'], ['Zoom', 'zoomPlot'], ['Export as PNG', 'exportPlot'], null, ['Clear All', 'clearPlots']],
   Session: [['Restart R', 'restart'], null, ['Set Working Directory', [['To Files Pane Location', 'setWdFiles'], ['Choose Directory…', 'chooseDir', 'Ctrl+Shift+H']]], null, ['Clear Workspace…', 'clearEnv']],
@@ -597,6 +605,11 @@ $$('[data-cmd]').forEach((b) => { b.onclick = () => commands[b.dataset.cmd](); }
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenus();
+  if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'Enter' && document.activeElement === code) {
+    e.preventDefault();
+    commands.run();
+    return;
+  }
   if (!(e.ctrlKey || e.metaKey)) return;
   const k = e.key.toLowerCase();
   let cmd;
