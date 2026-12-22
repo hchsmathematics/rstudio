@@ -272,7 +272,7 @@ $('#uploadInput').onchange = async (e) => {
 async function refreshFiles() {
   const a = await strings(`local({
     d <- ${rstr(filesDir)}
-    f <- list.files(d)
+    f <- setdiff(list.files(d), "default.profraw")
     i <- file.info(file.path(d, f))
     c(getwd(), as.character(rbind(f, as.character(i$isdir), as.character(i$size))))
   })`);
