@@ -20,13 +20,10 @@ button:disabled{opacity:.4;cursor:default}
 .sm{position:relative}.sm>.drop{left:100%;top:-5px}
 #status{margin-left:auto;font-size:12px;color:var(--grey);white-space:nowrap}
 #status.busy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-right:6px}
-#toolbar{display:flex;gap:4px;align-items:center;background:#f6f7fb;border-bottom:1px solid var(--line);padding:3px 8px;flex-wrap:wrap}
-.sep{width:1px;height:18px;background:var(--line);margin:0 4px}
-.primary{background:var(--ink);color:#fff}
-#toolbar .primary:hover{background:var(--blue);color:#fff}
 #layout{flex:1;min-height:0;display:grid;grid-template-columns:var(--colw,56%) 6px minmax(0,1fr);padding:6px}
 .col{display:grid;grid-template-rows:var(--rowh,52%) 6px minmax(0,1fr);min-height:0;min-width:0}
 #right{grid-template-rows:var(--rowh,38%) 6px minmax(0,1fr)}
+#left.nosource{grid-template-rows:minmax(0,1fr)}
 .split{touch-action:none}.split.v{cursor:col-resize}.split.h{cursor:row-resize}
 .pane,.sub{display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff}
 .pane{border:1px solid var(--line);border-radius:5px;overflow:hidden}
@@ -74,6 +71,7 @@ dialog{border:1px solid var(--line);border-radius:8px;max-width:min(900px,95vw);
 dialog canvas{max-width:100%;max-height:75vh}
 dialog form{text-align:right;margin-top:8px}
 @media (max-width:760px){
+  #left.nosource .pane{height:80vh}
   body{overflow:auto}
   #layout{display:block}
   .col{display:block}.pane{height:60vh;margin-bottom:6px}.split{display:none}

@@ -260,15 +260,6 @@ $('#dirInput').onchange = async (e) => {
   e.target.value = '';
   await setWorkingDirectory(top);
 };
-$('#uploadInput').onchange = async (e) => {
-  for (const f of e.target.files) {
-    if (f.size > MAX_FILE) { alert(f.name + ' is too large.'); continue; }
-    await putFile(f, `${filesDir}/${f.name}`);
-  }
-  e.target.value = '';
-  refreshFiles();
-};
-
 async function refreshFiles() {
   const a = await strings(`local({
     d <- ${rstr(filesDir)}
@@ -333,8 +324,21 @@ function showData(name, table) {
 function persist() {
   store.set('hchs-rstudio-docs', JSON.stringify(docs.filter((d) => !d.data)));
 }
+// the Source pane starts hidden, so the Console fills the left side until it is needed
+const sourceOpen = () => !$('#sourcePane').hidden;
+function showSource(on) {
+  $('#sourcePane').hidden = $('#leftSplit').hidden = !on;
+  $('#left').classList.toggle('nosource', !on);
+  $('#console').scrollTop = $('#console').scrollHeight;
+}
+function focusSource() {
+  if (!docs.length) openDoc();
+  else select(Math.min(current, docs.length - 1));
+  if (!docs[current].data) code.focus();
+}
 function select(i) {
   current = i;
+  showSource(true);
   const d = docs[i];
   $('#editor').hidden = !!d.data;
   $('#srcBar').hidden = !!d.data;
@@ -356,8 +360,10 @@ function select(i) {
       e.stopPropagation();
       if (!doc.data && doc.text.trim() && !confirm(`Close ${doc.name}? Unsaved work will be lost.`)) return;
       docs.splice(k, 1);
-      if (!docs.length) docs.push({ name: 'Untitled1.R', text: '' });
-      select(Math.min(current > k ? current - 1 : current, docs.length - 1));
+      if (current > k) current--;
+      current = Math.max(0, Math.min(current, docs.length - 1));
+      if (docs.length) select(current);
+      else showSource(false);
       persist();
     };
     return el('span', { className: 'tab' + (k === i ? ' on' : ''), onclick: () => select(k) }, (doc.data ? '▦ ' : '') + doc.name, x);
@@ -388,7 +394,7 @@ code.addEventListener('keydown', (e) => {
   if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
 });
 function runSelection() {
-  if (docs[current].data) return;
+  if (!sourceOpen() || docs[current].data) return;
   const { selectionStart: a, selectionEnd: b, value } = code;
   if (a !== b) return run(value.slice(a, b));
   // run the whole statement that starts on this line, then move to the next line
@@ -410,7 +416,7 @@ function unfinished(src) {
 }
 async function save(as) {
   const d = docs[current];
-  if (d.data) return;
+  if (!sourceOpen() || d.data) return;
   if (window.showSaveFilePicker) {
     try {
       if (!d.handle || !d.handle.createWritable || as) {
@@ -530,12 +536,12 @@ const commands = {
   save: () => save(false),
   saveAs: () => save(true),
   run: runSelection,
-  source: () => { if (!docs[current].data) run(code.value); },
+  source: () => { if (sourceOpen() && !docs[current].data) run(code.value); },
+  focusSource,
+  focusHelp: () => { showTab('out', 'help'); $('#helpArea').focus(); },
   clearConsole: () => output.replaceChildren(),
   chooseDir: chooseDirectory,
   setWdFiles: () => { if (!needIdle()) setWorkingDirectory(filesDir); },
-  goWd: async () => { if (needIdle()) return; filesDir = await getwd(); showTab('out', 'files'); refreshFiles(); },
-  upload: () => { if (!needIdle()) $('#uploadInput').click(); },
   restart,
   clearEnv: () => clearEnv(true),
   zoomPlot,
@@ -555,6 +561,7 @@ const MENUS = {
   File: [['New R Script', 'new'], ['Open File…', 'open'], null, ['Save', 'save', 'Ctrl+S'], ['Save As…', 'saveAs']],
   Edit: [['Clear Console', 'clearConsole', 'Ctrl+L']],
   Code: [['Run Selected Line(s)', 'run', 'Ctrl+Enter'], ['Source', 'source', 'Ctrl+Shift+S']],
+  View: [['Move Focus to Source', 'focusSource'], ['Move Focus to Help', 'focusHelp']],
   Plots: [['Previous Plot', 'prevPlot'], ['Next Plot', 'nextPlot'], ['Zoom', 'zoomPlot'], ['Export as PNG', 'exportPlot'], null, ['Clear All', 'clearPlots']],
   Session: [['Restart R', 'restart'], null, ['Set Working Directory', [['To Files Pane Location', 'setWdFiles'], ['Choose Directory…', 'chooseDir', 'Ctrl+Shift+H']]], null, ['Clear Workspace…', 'clearEnv']],
   Help: [['Course R Commands', 'help'], ['About', 'about']]
@@ -605,7 +612,8 @@ $$('.split').forEach((s) => {
 });
 
 /* ---------------- start ---------------- */
-if (docs.length) select(0); else openDoc();
+if (docs.length) select(0);
+showSource(false);
 showHelp();
 showPlot();
 setBusy(true);
@@ -620,7 +628,7 @@ try {
   await setDevice();
   ready = true;
   input.disabled = false;
-  print(`R ${webR.versionR} is running in your browser. Type a command below, or write a script above and press Ctrl+Enter.`);
+  print(`R ${webR.versionR} is running in your browser. Type a command below, or use View > Move Focus to Source to write a script.`);
   readLoop();
 } catch (e) {
   print('R could not start: ' + e.message + '\nTry reloading the page in an up-to-date Chrome or Edge.', 'err');

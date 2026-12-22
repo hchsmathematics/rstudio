@@ -14,17 +14,9 @@
   <nav id="menus"></nav>
   <div id="status" class="busy">Starting R…</div>
 </header>
-<div id="toolbar">
-  <button data-cmd="new">＋ New Script</button>
-  <button data-cmd="open">📂 Open File</button>
-  <button data-cmd="save">💾 Save</button>
-  <span class="sep"></span>
-  <button data-cmd="chooseDir" class="primary">📁 Choose Working Directory</button>
-</div>
-
 <main id="layout">
-  <div class="col" id="left">
-    <section class="pane" id="sourcePane">
+  <div class="col nosource" id="left">
+    <section class="pane" id="sourcePane" hidden>
       <div class="tabs" id="srcTabs"></div>
       <div class="bar" id="srcBar">
         <button data-cmd="run" title="Ctrl+Enter">▶ Run</button>
@@ -39,7 +31,7 @@
       </div>
       <div class="body" id="dataView" hidden></div>
     </section>
-    <div class="split h" data-split="row-left"></div>
+    <div class="split h" data-split="row-left" id="leftSplit" hidden></div>
     <section class="pane" id="consolePane">
       <div class="tabs"><span class="tab on">Console</span></div>
       <div class="bar"><span id="wdLabel">~</span><button data-cmd="clearConsole" class="right">Clear</button></div>
@@ -61,11 +53,6 @@
     <section class="pane" id="outPane">
       <div class="tabs" data-group="out"><button class="tab on" data-tab="files">Files</button><button class="tab" data-tab="plots">Plots</button><button class="tab" data-tab="help">Help</button></div>
       <div class="sub" data-panel="files">
-        <div class="bar">
-          <button data-cmd="upload">⬆ Upload</button>
-          <button data-cmd="setWdFiles">Set As Working Directory</button>
-          <button data-cmd="goWd">Go To Working Directory</button>
-        </div>
         <div class="bar crumbs" id="crumbs"></div>
         <div class="body" id="fileList"></div>
       </div>
@@ -83,14 +70,13 @@
       </div>
       <div class="sub" data-panel="help" hidden>
         <div class="bar"><button data-cmd="help">⌂ Course commands</button></div>
-        <div class="body" id="helpArea"></div>
+        <div class="body" id="helpArea" tabindex="-1"></div>
       </div>
     </section>
   </div>
 </main>
 
 <input type="file" id="openInput" hidden accept=".r,.R,.csv,.txt">
-<input type="file" id="uploadInput" hidden multiple>
 <input type="file" id="dirInput" hidden webkitdirectory>
 <dialog id="dialog"><div id="dialogBody"></div><form method="dialog"><button>Close</button></form></dialog>
 <script type="module" src="app.js"></script>
