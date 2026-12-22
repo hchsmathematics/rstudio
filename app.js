@@ -530,8 +530,16 @@ async function restart() {
   refresh();
 }
 
+// a new project is a completely fresh start: forget open scripts, then reload R and the page
+function newProject() {
+  if (!confirm('Start a new project? Variables, plots, history and open scripts will be cleared. Save any script you want to keep first.')) return;
+  store.set('hchs-rstudio-docs', '[]');
+  location.reload();
+}
+
 const commands = {
-  new: () => openDoc(),
+  newProject,
+  new: () => { openDoc(); code.focus(); },
   open: () => $('#openInput').click(),
   save: () => save(false),
   saveAs: () => save(true),
@@ -558,7 +566,7 @@ const commands = {
 };
 
 const MENUS = {
-  File: [['New R Script', 'new'], ['Open File…', 'open'], null, ['Save', 'save', 'Ctrl+S'], ['Save As…', 'saveAs']],
+  File: [['New R Script', 'new'], ['New Project…', 'newProject'], ['Open File…', 'open'], null, ['Save', 'save', 'Ctrl+S'], ['Save As…', 'saveAs']],
   Edit: [['Clear Console', 'clearConsole', 'Ctrl+L']],
   Code: [['Run Selected Line(s)', 'run', 'Ctrl+Enter'], ['Source', 'source', 'Ctrl+Shift+S']],
   View: [['Move Focus to Source', 'focusSource'], ['Move Focus to Help', 'focusHelp']],
